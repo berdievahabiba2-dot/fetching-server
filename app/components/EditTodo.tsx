@@ -2,82 +2,34 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { editTodo } from "../actions";
 
-type Props = {
-  todo: {
-    id: number;
-    name: string;
-    description: string;
-    priority: string;
-    dueDate: string | null;
-    userId: number;
-  };
-};
-
-export default function EditTodo({ todo }: Props) {
-  const router = useRouter();
-
+export default function EditTodo({ todo }: any) {
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
 
-  async function handleEdit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    const body = {
-      name: formData.get("name"),
-      description: formData.get("description"),
-      priority: formData.get("priority"),
-      dueDate: formData.get("dueDate") || null,
-      userId: Number(formData.get("userId")),
-    };
-
-    setLoading(true);
-
-    try {
-      const response = await fetch(
-        `https://to-dos-api.softclub.tj/api/todos/${todo.id}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(body),
-        }
-      );
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.detail || "Edit failed");
-      }
-
-      setOpen(false);
-      router.refresh();
-    } catch (error: any) {
-      alert(error.message);
-    } finally {
-      setLoading(false);
-    }
+  async function handleSubmit(formData: FormData) {
+    const result = await editTodo(todo.id, formData);
+    alert(result.message);
+    setOpen(false);
   }
 
   return (
     <div>
-      <button onClick={() => setOpen(!open)} className="rounded bg-yellow-500 px-4 py-2 text-white">Edit</button>
+      <button onClick={() => setOpen(!open)} className="bg-yellow-500 text-white px-3 py-1 rounded">Edit</button>
+
       {open && (
-        <form onSubmit={handleEdit} className="mt-3 space-y-2">
-          <input name="name" defaultValue={todo.name} required className="w-full rounded border p-2"/>
-          <textarea name="description" defaultValue={todo.description} required className="w-full rounded border p-2"/>
-          <select name="priority" defaultValue={todo.priority} className="w-full rounded border p-2">
+        <form action={handleSubmit} className="p-3 space-y-2">
+          <input name="name" defaultValue={todo.name} required className="border p-2 w-full"/>
+          <textarea name="description" defaultValue={todo.description} required className="border p-2 w-full"/>
+          <select name="priority" defaultValue={todo.priority} className="border p-2 w-full">
             <option value="low">Low</option>
             <option value="medium">Medium</option>
             <option value="high">High</option>
           </select>
 
-          <input type="date" name="dueDate" defaultValue={todo.dueDate?.slice(0, 10) || ""} className="w-full rounded border p-2"/>
-          <input type="number" name="userId" defaultValue={todo.userId} required className="w-full rounded border p-2"/>
-          <button type="submit" disabled={loading} className="rounded bg-green-600 px-4 py-2 text-white">
-            {loading ? "Saving..." : "Save"}
-          </button>
+          <input type="date" name="dueDate" defaultValue={todo.dueDate?.slice(0, 10)} className="border p-2 w-full"/>
+          <input type="number" name="userId" defaultValue={todo.userId} required className="border p-2 w-full"/>
+          <button className="bg-green-600 text-white p-2 rounded">Save</button>
         </form>
       )}
     </div>

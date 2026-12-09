@@ -1,41 +1,25 @@
 
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { deleteTodoImage } from "../actions";
 
-export default function DeleteTodoImage({
-  imageId,
-}: {
-  imageId: number;
-}) {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
+export default function DeleteTodoImage({ id }: { id: number }) {
+  const [message, setMessage] = useState("");
+  const [pending, startTransition] = useTransition();
 
-  async function handleDelete() {
-    setLoading(true);
-
-    try {
-      const response = await fetch(
-        `https://to-dos-api.softclub.tj/api/todos/images/${imageId}`,
-        {
-          method: "DELETE",
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Image delete failed");
-      }
-
-      router.refresh();
-    } catch (error: any) {
-      alert(error.message);
-    } finally {
-      setLoading(false);
-    }
+  function handleImage() {
+    startTransition(async () => {
+      const result = await deleteTodoImage(id);
+      setMessage(result.message);
+    });
   }
 
   return (
-    <button onClick={handleDelete}disabled={loading}>X</button>
+    <div>
+      <button onClick={handleImage} disabled={pending} className="bg-red-500 text-white px-2 rounded">{pending ? "..." : "X"}</button>
+
+      {message && <p>{message}</p>}
+    </div>
   );
 }
